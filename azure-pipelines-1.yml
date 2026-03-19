@@ -1,0 +1,27 @@
+trigger:
+- main
+
+pool:
+  name: Default   # Your self-hosted agent pool
+
+steps:
+# Step 1: Build with Maven
+- script: |
+    echo "Java Version:"
+    java -version
+    echo "Maven Version:"
+    mvn -version
+    mvn clean package -DskipTests
+  displayName: 'Build with Maven'
+
+# Step 2: Build and Push Docker image to ACR
+- task: Docker@2
+  displayName: 'Build and Push Docker image'
+  inputs:
+    command: buildAndPush
+    containerRegistry: 'default'   # <-- Service connection name
+    repository: 'myfirst/hello-world-maven'       # <-- Repo name inside ACR
+    dockerfile: '**/Dockerfile'
+    tags: |
+      $(Build.BuildId)
+      latest
